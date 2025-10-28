@@ -18,30 +18,92 @@
 
   cw1.addEventListener("click", function() {
     answer.innerHTML = "Loading..."
-    
-    setTimeout(
+
+    setTimeout(function() {
       fetch('https://jsonplaceholder.typicode.com/posts')
         .then(response => response.json())
         .then(array => {
           console.log(array)
-          let listHTML = "<ul>"
+          
+          let html = `
+            <h3>Create New Post</h3>
+            <form id="newPostForm">
+              <label for="postTitle">Title:</label><br>
+              <input type="text" id="postTitle" name="title" required style="width: 100%; padding: 5px; margin: 10px 0;"><br>
+              
+              <label for="postBody">Content:</label><br>
+              <textarea id="postBody" name="body" required style="width: 100%; padding: 5px; margin: 10px 0; min-height: 100px;"></textarea><br>
+              
+              <button type="submit" style="padding: 10px 20px; margin-top: 10px;">Send Post</button>
+            </form>
+            <div id="postResult" style="margin-top: 20px;"></div>
+            
+            <hr style="margin: 30px 0;">
+            
+            <h3>All Posts</h3>
+            <ul>
+          `;
+          
           array.forEach(post => {
-            listHTML += `
-          <li>
-            <strong>${post.title}</strong>
-          <p>${post.body}</p>
-                    </li>
-                    `;
+            html += `
+            <li>
+              <strong>${post.title}</strong>
+              <p>${post.body}</p>
+            </li>
+            `;
           });
-          listHTML += '</ul>';
-          answer.innerHTML = listHTML;
+          
+          html += '</ul>';
+          answer.innerHTML = html;
+          
+          const newPostForm = document.getElementById('newPostForm');
+          const postResult = document.getElementById('postResult');
+          
+          newPostForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('postTitle').value;
+            const body = document.getElementById('postBody').value;
+            
+            postResult.innerHTML = "Sending...";
+            
+            fetch('https://jsonplaceholder.typicode.com/posts', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                title: title,
+                body: body,
+                userId: 1
+              })
+            })
+              .then(response => response.json())
+              .then(data => {
+                console.log('Success:', data);
+                postResult.innerHTML = `
+                  <div style="background: #d4edda; padding: 15px; border-radius: 5px; color: #155724;">
+                    <h4>Post Created Successfully!</h4>
+                    <p><strong>ID:</strong> ${data.id}</p>
+                    <p><strong>Title:</strong> ${data.title}</p>
+                    <p><strong>Body:</strong> ${data.body}</p>
+                  </div>
+                `;
+                newPostForm.reset();
+              })
+              .catch(error => {
+                console.error('Error:', error);
+                postResult.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+              });
+          });
+        })
+    }, 2000);
 
-        }, 2000));
   })
 
 
   cw2.addEventListener("click", function() {
-    //TODO
+   
   })
 
   cw3.addEventListener("click", function() {
